@@ -43,7 +43,7 @@ def index():
     finally:
         conn.close()
 
-    return f"<h1>Hello {visit_id} from {socket.gethostname()} via Nginx</h1>"
+    return f"<h1>Hello {visit_id} from {socket.gethostname()} via Nginx v1</h1>"
 
 @app.route("/health")
 def health():
