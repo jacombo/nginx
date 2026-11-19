@@ -31,5 +31,5 @@ jobs:
       - name: 5. Smoke test po nasazení
         run: |
           sleep 2
-          curl -f -s http://172.17.0.1:8090 | grep '"status":"ok"'
+          curl -f -s http://172.17.0.1:8080 | grep '"status":"ok"'
           echo "Nasazení úspěšně ověřeno!"
