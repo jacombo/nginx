@@ -19,11 +19,11 @@ jobs:
 
       - name: 3. Synchronizace kódu do produkční složky
         run: |
-          cp -r app nginx docker-compose.yml deploy.sh /home/ubuntu/Devops/nginx/
-          chmod +x /home/ubuntu/Devops/nginx/deploy.sh
+          cp -r app nginx docker-compose.yml deploy.sh /home/ubuntu/nginx/
+          chmod +x /home/ubuntu/nginx/deploy.sh
 
       - name: 4. Zero-Downtime Rollout přes deploy.sh
-        working-directory: /home/ubuntu/Devops/nginx
+        working-directory: /home/ubuntu/nginx
         run: |
           ./deploy.sh app 3
 
