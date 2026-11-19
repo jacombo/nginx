@@ -1,0 +1,62 @@
+services:
+  nginx:
+    image: nginxinc/nginx-unprivileged:alpine
+    container_name: my-nginx
+    user: "1001:1001"
+    ports:
+      - "443:8443"
+    volumes:
+      - ${HOME}/nginx/nginx-html:/usr/share/nginx/html:ro
+      - ${HOME}/nginx/nginx-ssl:/etc/nginx/ssl:ro
+      - ${HOME}/nginx/nginx-conf:/etc/nginx/conf.d:ro
+    depends_on:
+      - app
+    networks:
+      - frontend_net
+    restart: unless-stopped
+
+  app:
+    build: ./app
+    env_file:
+      - .env
+    environment:
+      - DB_HOST=db
+    healthcheck:
+      test: ["CMD-SHELL", "python -c 'import urllib.request; urllib.request.urlopen(\"http://localhost:5000/health\")'"]
+      interval: 3s
+      timeout: 2s
+      retries: 3
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - frontend_net
+      - backend_net
+    restart: unless-stopped
+
+  db:
+    image: postgres:18-alpine
+    container_name: lab-db
+    env_file:
+      - .env
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend_net
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+
+networks:
+  frontend_net:
+    driver: bridge
+  backend_net:
+    driver: bridge
+    internal: true
+

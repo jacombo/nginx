@@ -1,0 +1,34 @@
+name: Build and Zero-Downtime Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy-production:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Stažení zdrojového kódu z Gitea
+        uses: actions/checkout@v4
+
+      - name: 2. Kontrola syntaxe Python aplikace
+        run: |
+          python3 -m py_compile app/app.py
+          echo "Syntaxe app.py je v pořádku."
+
+      - name: 3. Synchronizace kódu do produkční složky
+        run: |
+          cp -r app nginx docker-compose.yml deploy.sh /home/ubuntu/Devops/nginx/
+          chmod +x /home/ubuntu/Devops/nginx/deploy.sh
+
+      - name: 4. Zero-Downtime Rollout přes deploy.sh
+        working-directory: /home/ubuntu/Devops/nginx
+        run: |
+          ./deploy.sh app 3
+
+      - name: 5. Smoke test po nasazení
+        run: |
+          sleep 2
+          curl -f -s http://172.17.0.1:8090 | grep '"status":"ok"'
+          echo "Nasazení úspěšně ověřeno!"
