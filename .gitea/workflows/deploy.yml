@@ -21,7 +21,7 @@ jobs:
         run: |
           cp -r app nginx-conf nginx-html docker-compose.yml deploy.sh /home/ubuntu/nginx/
           [ -d nginx-ssl ] && cp -r nginx-ssl /home/ubuntu/nginx/ || true
-          chown -R ubuntu:ubuntu /home/ubuntu/nginx
+          chown -R 1001:1001 /home/ubuntu/nginx
           chmod +x /home/ubuntu/nginx/deploy.sh
 
       - name: 4. Zero-Downtime Rollout přes deploy.sh
